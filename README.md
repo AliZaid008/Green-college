@@ -3,6 +3,11 @@
 A platform that turns problems in the College of AI building into student course and
 graduation projects, for the "Our Future is Green" competition.
 
+**Live site:** https://alizaid008.github.io/Green-college/
+
+The live site has no server, so it keeps data in each visitor's browser and the AI tools use
+simple keyword sorting. The Vercel setup below turns on the full AI features.
+
 ## What is in this folder
 
 | File | What it is |

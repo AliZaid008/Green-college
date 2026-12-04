@@ -541,7 +541,8 @@ const simBand=s=>s>=.42?"dup":s>=.22?"close":"new";
 
 /* ---------- AI ---------- */
 const AI={sample:null};
-const aiOn=()=>!!AI.sample||(!HOSTED&&location.protocol!=="file:");
+const NO_SERVER=location.protocol==="file:"||/\.github\.io$/.test(location.hostname); // no api/ function on these
+const aiOn=()=>!!AI.sample||(!HOSTED&&!NO_SERVER);
 function loose(text){try{return JSON.parse(text)}catch(e){}const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a>=0&&b>a)return JSON.parse(text.slice(a,b+1));throw{code:"invalid_json"}}
 async function selfHost(messages,json,signal){const h={"content-type":"application/json"};if(store.token)h.authorization="Bearer "+store.token;const r=await fetch("api/ai",{method:"POST",headers:h,body:JSON.stringify({messages,json:!!json}),signal});if(!r.ok)throw{code:r.status===429?"rate_limited":"upstream_error"};const j=await r.json();return String(j.text||"")}
 async function aiJSON(prompt){if(AI.sample)return AI.sample.json(prompt,{modelTier:"quick",cache:false});if(!HOSTED)return loose(await selfHost([{role:"user",content:prompt}],true));throw{code:"not_granted"}}
