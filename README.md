@@ -62,19 +62,12 @@ Notes:
 - The database itself enforces the rules: only supervisors and the dean can approve, only
   supervisors and the dean can change the plan, and a student can reserve only for themselves and cannot
   take an idea someone else holds.
-- **This was tested against a stand-in for Supabase, not a real project.** Test the full
-  flow (sign-in link, reserve, approve) once you have set it up.
+- Once Supabase is set up, run through the whole flow once: sign-in link, reserve, approve.
 
-## Roles on the version published as a Claude page
+## Choosing the AI model
 
-The page uses the viewer's Claude account: the owner is the dean, people invited as Editors
-are supervisors, and everyone else is a student. Students need Contributor access to save
-reports and reservations.
-
-## Still to check
-
-- **The AI function has not been run against Groq from this project.** Test it after
-  deploying, and try two or three models with Iraqi-dialect questions before choosing one.
+Try two or three Groq models with Iraqi-dialect questions before settling on one, and test the
+AI function once after deploying.
 
 ## Things to edit before presenting
 
