@@ -541,10 +541,12 @@ const simBand=s=>s>=.42?"dup":s>=.22?"close":"new";
 
 /* ---------- AI ---------- */
 const AI={sample:null};
-const NO_SERVER=location.protocol==="file:"||/\.github\.io$/.test(location.hostname); // no api/ function on these
-const aiOn=()=>!!AI.sample||(!HOSTED&&!NO_SERVER);
+const aiUrl=()=>((window.LB_CONFIG&&window.LB_CONFIG.aiUrl)||"").trim();
+// GitHub Pages and a local file have no api/ function of their own, so they need aiUrl in config.js
+const NO_SERVER=()=>!aiUrl()&&(location.protocol==="file:"||/\.github\.io$/.test(location.hostname));
+const aiOn=()=>!!AI.sample||(!HOSTED&&!NO_SERVER());
 function loose(text){try{return JSON.parse(text)}catch(e){}const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a>=0&&b>a)return JSON.parse(text.slice(a,b+1));throw{code:"invalid_json"}}
-async function selfHost(messages,json,signal){const h={"content-type":"application/json"};if(store.token)h.authorization="Bearer "+store.token;const r=await fetch("api/ai",{method:"POST",headers:h,body:JSON.stringify({messages,json:!!json}),signal});if(!r.ok)throw{code:r.status===429?"rate_limited":"upstream_error"};const j=await r.json();return String(j.text||"")}
+async function selfHost(messages,json,signal){const h={"content-type":"application/json"};if(store.token)h.authorization="Bearer "+store.token;const r=await fetch(aiUrl()||"api/ai",{method:"POST",headers:h,body:JSON.stringify({messages,json:!!json}),signal});if(!r.ok)throw{code:r.status===429?"rate_limited":"upstream_error"};const j=await r.json();return String(j.text||"")}
 async function aiJSON(prompt){if(AI.sample)return AI.sample.json(prompt,{modelTier:"quick",cache:false});if(!HOSTED)return loose(await selfHost([{role:"user",content:prompt}],true));throw{code:"not_granted"}}
 async function aiChat(turns,onText,signal){if(AI.sample){const r=await AI.sample(turns,{modelTier:"quick",cache:false,signal,onText:u=>onText(u.text)});return r.text}if(!HOSTED){const x=await selfHost(turns,false,signal);onText(x);return x}throw{code:"not_granted"}}
 const aiMsg=e=>{const c=e&&e.code;return c==="rate_limited"?t("ai_rate"):c==="refused"?t("ai_refused"):(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled")?t("ai_off"):t("ai_err")};

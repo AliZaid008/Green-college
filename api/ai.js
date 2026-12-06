@@ -4,8 +4,35 @@
 const AI_URL = process.env.AI_URL || "https://api.groq.com/openai/v1/chat/completions";
 const AI_MODEL = process.env.AI_MODEL || "openai/gpt-oss-120b"; // check your provider's current model list
 
+// Sites allowed to call this function from a browser. Add more with ALLOWED_ORIGINS (comma separated).
+const ORIGINS = ["https://alizaid008.github.io", ...(process.env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean)];
+const isAllowed = o => !!o && (ORIGINS.includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o) || /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(o));
+
+// Best-effort limit per visitor (memory is per server instance, so it is a brake, not a guarantee).
+const hits = new Map();
+const LIMIT = 20, WINDOW = 60_000;
+function tooMany(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter(t => now - t < WINDOW);
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(t => now - t < WINDOW)) hits.delete(k);
+  return list.length > LIMIT;
+}
+
 export default async function handler(req, res) {
+  const origin = req.headers.origin;
+  if (isAllowed(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "content-type, authorization");
+  }
+  if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  if (origin && !isAllowed(origin)) return res.status(403).json({ error: "this site is not allowed" });
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  if (tooMany(ip)) return res.status(429).json({ error: "too many requests" });
   const key = process.env.GROQ_API_KEY;
   if (!key) return res.status(500).json({ error: "GROQ_API_KEY is not set" });
 

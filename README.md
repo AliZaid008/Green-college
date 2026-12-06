@@ -5,8 +5,22 @@ graduation projects, for the "Our Future is Green" competition.
 
 **Live site:** https://alizaid008.github.io/Green-college/
 
-The live site has no server, so it keeps data in each visitor's browser and the AI tools use
-simple keyword sorting. The Vercel setup below turns on the full AI features.
+The live site has no server, so it keeps data in each visitor's browser. The AI tools use simple
+keyword sorting until you connect the AI function (next section).
+
+## Turn on the AI while staying on GitHub Pages (free)
+
+The page stays on GitHub Pages. Only `api/ai.js` runs on Vercel, so the key stays secret.
+
+1. Make a free API key at groq.com.
+2. In Vercel choose "Add New Project", import this repository, and deploy. No settings need changing.
+3. In the Vercel project, open Settings > Environment Variables, add `GROQ_API_KEY` with your key,
+   then redeploy.
+4. Put the function's address in `config.js`: `aiUrl: "https://YOUR-PROJECT.vercel.app/api/ai"`,
+   then commit. The live site picks it up within a minute.
+
+The function only answers requests from `alizaid008.github.io` and localhost, and allows 20
+requests a minute per visitor. To allow another site, add it to `ALLOWED_ORIGINS` in Vercel.
 
 ## What is in this folder
 
