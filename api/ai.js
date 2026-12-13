@@ -56,7 +56,10 @@ export default async function handler(req, res) {
     .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
     .map(m => ({ role: m.role, content: m.content.slice(0, 20000) }));
 
-  const body = { model: AI_MODEL, messages: clean, temperature: 0.4, max_tokens: 900 };
+  // gpt-oss thinks before it answers, and the thinking counts against max_tokens.
+  // Low effort plus a bigger allowance stops long answers (estimates, cards, letters) coming back empty.
+  const body = { model: AI_MODEL, messages: clean, temperature: 0.4, max_tokens: 4000 };
+  if (/gpt-oss/.test(AI_MODEL)) body.reasoning_effort = "low";
   if (json) body.response_format = { type: "json_object" };
 
   try {
@@ -68,7 +71,9 @@ export default async function handler(req, res) {
     if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: "provider error " + r.status });
     const data = await r.json();
     // Nothing is logged or stored here: the private chat promise depends on that.
-    return res.status(200).json({ text: data?.choices?.[0]?.message?.content || "" });
+    const text = data?.choices?.[0]?.message?.content || "";
+    if (!text) return res.status(502).json({ error: "empty answer" });
+    return res.status(200).json({ text });
   } catch (e) {
     return res.status(502).json({ error: "could not reach the AI provider" });
   }
