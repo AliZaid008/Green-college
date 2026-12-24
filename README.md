@@ -1,103 +1,116 @@
 # المبنى الحي · Living Building
 
-A platform that turns problems in the College of AI building into student course and
-graduation projects, for the "Our Future is Green" competition.
+A building that hears its problems and hands them to its students.
 
-**Live site:** https://alizaid008.github.io/Green-college/
+Anyone in the College of AI, University of Baghdad, can report a problem on the second floor in one
+sentence. The site turns it into a project card with a method, the data to collect and a number to
+measure. A student reserves it as a course or graduation project, a supervisor approves it, and the
+building gets a little better every year.
 
-The live site has no server, so it keeps data in each visitor's browser. The AI tools use simple
-keyword sorting until you connect the AI function (next section).
+**Live site: https://alizaid008.github.io/Green-college/**
 
-## Turn on the AI while staying on GitHub Pages (free)
+[![The floor at ten in the evening, with the rooms that waste energy still lit](preview.jpg)](https://alizaid008.github.io/Green-college/)
 
-The page stays on GitHub Pages. Only `api/ai.js` runs on Vercel, so the key stays secret.
+## The idea in one picture
 
-1. Make a free API key at groq.com.
-2. In Vercel choose "Add New Project", import this repository, and deploy. No settings need changing.
-3. In the Vercel project, open Settings > Environment Variables, add `GROQ_API_KEY` with your key,
-   then redeploy.
-4. Put the function's address in `config.js`: `aiUrl: "https://YOUR-PROJECT.vercel.app/api/ai"`,
-   then commit. The live site picks it up within a minute.
+The home page is a 3D model of the floor, and the day passes over it. By day the classrooms fill and
+empty. After working hours everyone goes home and the rooms go dark, except the ones with an energy
+idea nobody has claimed. Reserve the idea and the light in that room goes out. Finish it and a plant
+grows there.
 
-The function only answers requests from `alizaid008.github.io` and localhost, and allows 20
-requests a minute per visitor. To allow another site, add it to `ALLOWED_ORIGINS` in Vercel.
+## From problem to project
 
-## What is in this folder
+1. **Heard.** Someone writes the problem and picks the place.
+2. **Card.** The project factory sizes it (quick fix, course assignment or graduation project), gives
+   it a track and checks whether the catalogue already has it.
+3. **Reserved.** One student holds it. The hold ends after 21 days without a supervisor's approval.
+4. **Done.** The supervisor marks it finished and the estimate is replaced by a real measurement.
+
+## What is on the site
+
+| Page | What it does |
+|---|---|
+| Building | The 3D floor. Press a room to see its problems, or drag the hour to watch the day change. A flat plan is one button away. |
+| Voice | Report a problem or bring your own idea, and get a project card. |
+| Catalogue | 24 sample ideas you can search, filter and reserve. |
+| Advisor | A chat about your idea, a chat with the building itself, and a rough cost and saving estimate. |
+| Dean's brief | The year's plan, ranked by estimated impact and number of reports, ready to copy or print. |
+| Impact | What the ideas could save, and what has been achieved. |
+
+Arabic is the main language, with a full English version. The "View as" menu shows the site as a
+student, a supervisor or the dean.
+
+## What is real and what is sample data
+
+The 24 ideas are samples and every saving is a rough estimate, not a measurement. The floor plan was
+drawn from a hand sketch and furnished by imagination. In the live demo each visitor's changes stay in
+their own browser.
+
+## How it is built
+
+Plain HTML, CSS and JavaScript with no build step. The 3D floor uses three.js. The AI runs through a
+small function on Vercel so its key stays private, and if it is unreachable the factory falls back to
+keyword sorting. Supabase adds sign-in and shared data when it is turned on.
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole platform: one page, Arabic and English, no build step. |
-| `api/ai.js` | A small server function that passes AI requests to Groq and keeps the key secret. |
-| `config.js` | Turns on sign-in. Empty by default, so the page runs without accounts. |
-| `supabase/schema.sql` | The database for sign-in, roles and shared data. |
+| `index.html` | Pages, text in both languages, ideas, reservations and roles |
+| `building.js` | The 3D floor, made from the same room coordinates as the flat plan |
+| `style.css`, `fonts/`, `vendor/` | Design, fonts and three.js |
+| `api/ai.js` | Passes AI requests to Groq and keeps the key secret |
+| `config.js` | Address of the AI function, and the sign-in settings |
+| `supabase/schema.sql` | Tables, roles and access rules for shared data |
 
-## Run it on free hosting (Vercel)
+To run it on your computer: `python -m http.server`, then open http://localhost:8000
 
-1. Create a free account at groq.com and make an API key.
-2. Put this folder in a GitHub repository.
-3. In Vercel, choose "Add New Project" and import the repository. No settings need changing.
-4. In the project's Settings > Environment Variables, add `GROQ_API_KEY` with your key.
-5. Deploy. The page is at the address Vercel gives you.
+## Setup
 
-Optional variables: `AI_MODEL` (the model name; check Groq's current list, since names change)
-and `AI_URL` (any OpenAI-compatible endpoint, if you switch provider).
+<details>
+<summary>Turn on the AI (free)</summary>
 
-Opening `index.html` directly from your disk also works. The AI features then fall back to
-basic keyword sorting, and the chat tools say AI is not available.
+1. Make an API key at groq.com.
+2. In Vercel choose "Add New Project" and import this repository. No settings need changing.
+3. Open Settings > Environment Variables, add `GROQ_API_KEY`, and redeploy.
+4. Put the function's address in `config.js`: `aiUrl: "https://YOUR-PROJECT.vercel.app/api/ai"`.
 
-## Sign-in with university email (roles and shared data)
+The function answers only `alizaid008.github.io` and localhost, 20 requests a minute per visitor. Add
+other sites to `ALLOWED_ORIGINS` in Vercel. Optional variables: `AI_MODEL` for another model, and
+`AI_URL` for another OpenAI-compatible provider.
 
-Without this, the self-hosted page keeps data in each visitor's own browser and treats every
-visitor as the dean. With it, people sign in with a one-time link sent to their university
-email, everyone sees the same data, and each person gets a role:
+Chat messages stay in the page's memory and are gone when the tab closes. They are sent to the AI
+provider to get a reply, and `api/ai.js` does not log or store them.
+</details>
+
+<details>
+<summary>Turn on sign-in and shared data</summary>
 
 | Role | Can do |
 |---|---|
-| Student | Report problems, add ideas, reserve an idea for themselves, use the advisor, read the dean's plan |
-| Supervisor | Everything a student can, plus approve reservations, mark projects done, set the size of the year's plan, and write its letter |
-| Dean | Reads the dean's brief, which is always ready, and can endorse the plan with one tap. Nothing is required of the dean. |
+| Student | Report problems, add and reserve ideas, use the advisor, read the plan |
+| Supervisor | The same, plus approve reservations, mark projects done, set the plan's size and write its letter |
+| Dean | Read the brief and endorse the plan |
 
-Steps (about 20 minutes):
-
-1. Create a free project at supabase.com.
-2. Open SQL Editor, paste all of `supabase/schema.sql`, and run it.
-3. Still in SQL Editor, set your university's email domain (the part after @):
+1. Create a project at supabase.com and run `supabase/schema.sql` in its SQL Editor.
+2. Set your university's email domain:
    `update public.allowed_domains set domain = 'your-university.edu.iq' where domain = 'example.edu.iq';`
-   Add more domains with `insert into public.allowed_domains (domain, role) values ('...', 'student');`
-4. In Authentication > URL Configuration, set Site URL to your Vercel address, and add it
-   under Redirect URLs too.
-5. In Project Settings > API, copy the Project URL and the `anon` `public` key into
-   `config.js`, and list your domain in `allowedDomains`.
-6. In Vercel, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as environment variables too, so the
-   AI function only answers signed-in people. Redeploy.
-7. Sign in once yourself, then make yourself the dean in SQL Editor:
+3. In Authentication > URL Configuration, set the Site URL to your address and add it under Redirect URLs.
+4. Copy the Project URL and the `anon` `public` key into `config.js`, and list your domain in `allowedDomains`.
+5. In Vercel, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` so the AI answers only signed-in people. Redeploy.
+6. Sign in once, then give yourself a role:
    `update public.profiles set role = 'dean' where email = 'you@your-university.edu.iq';`
-   Do the same with `'supervisor'` for each supervisor after they have signed in once.
 
-Notes:
-- Supabase's built-in email sender is limited to a few emails per hour, which is enough to
-  test. For a whole college, connect your own email sender under Authentication > SMTP
-  Settings.
-- The database itself enforces the rules: only supervisors and the dean can approve, only
-  supervisors and the dean can change the plan, and a student can reserve only for themselves and cannot
-  take an idea someone else holds.
-- Once Supabase is set up, run through the whole flow once: sign-in link, reserve, approve.
+The database enforces these rules itself. Supabase's own email sender allows only a few messages an
+hour, so connect another one before opening it to a whole college.
+</details>
 
-## Choosing the AI model
+<details>
+<summary>Use it for another building</summary>
 
-Try two or three Groq models with Iraqi-dialect questions before settling on one, and test the
-AI function once after deploying.
+In `index.html`, change `ROOMS` (names, sizes and positions), `SEEDS` (the sample ideas) and `HOLD`
+(how long a reservation lasts). Both the 3D floor and the flat plan are drawn from `ROOMS`.
+</details>
 
-## Things to edit before presenting
+## Credits
 
-- `ROOMS` in `index.html`: the floor plan was drawn from a hand sketch. Adjust names, sizes and positions
-  to match the real second floor.
-- `SEEDS`: the 30 sample ideas. Every impact figure is a rough placeholder, not a
-  measurement. Replace them as real numbers arrive.
-- `HOLD`: how long a reservation lasts without supervisor approval (21 days).
-
-## Privacy of the advisor chat
-
-Chat messages live only in the page's memory and are gone when the tab closes. They are
-sent to the AI provider to get a reply, and `api/ai.js` does not log or store them. Read
-your provider's terms before promising students more than "not saved on our servers".
+Made by Ali Zaid Mohammed Ali for the "Our Future is Green" competition. Fonts: Amiri, Marcellus and
+IBM Plex Sans Arabic (SIL Open Font License). 3D library: three.js (MIT).
