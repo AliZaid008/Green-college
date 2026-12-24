@@ -80,7 +80,7 @@ html[dir=ltr] .stage{--side:90deg}
 .band.t{top:0;transform:translateY(-101%)}.band.b{bottom:0;transform:translateY(101%)}
 .stage.film .band{transform:none}
 .stage-copy{position:absolute;z-index:6;inset-inline-start:clamp(16px,3vw,44px);top:50%;transform:translateY(-54%);width:min(430px,36vw);display:flex;flex-direction:column;gap:18px;transition:opacity .7s,transform .9s var(--out)}
-.stage-copy h1{font-size:clamp(2rem,3.35vw,3.3rem);text-shadow:0 2px 30px rgba(8,18,13,.5)}
+.stage-copy h1{font-size:clamp(2.6rem,4.6vw,4.6rem);line-height:1.12;text-shadow:0 2px 30px rgba(8,18,13,.5)}
 .stage-copy .lede{color:#e6e4d3;font-size:1.05rem}
 .stage-copy.off,.stage.film .stage-copy,.stage.film .clock{opacity:0;pointer-events:none;transform:translateY(-48%)}
 .stage.film .clock{transform:translateY(20px)}
@@ -229,7 +229,7 @@ footer{padding:26px clamp(16px,5vw,76px) 34px;color:var(--muted);font-size:.9rem
 @media (max-width:820px){
   .grid2,#v-voice .grid2,.view>.stack:first-child{grid-template-columns:minmax(0,1fr)}.grid2{gap:44px}.how{grid-template-columns:1fr 1fr;gap:36px 22px}
   .stage{height:calc(100svh - 0px);min-height:640px}.stage::before{background:linear-gradient(rgba(9,20,14,.7),transparent 24%),linear-gradient(0deg,rgba(9,20,14,.95) 22%,rgba(9,20,14,.72) 42%,transparent 62%)}
-  .stage-copy{top:auto;bottom:158px;width:auto;inset-inline-end:16px;transform:none;gap:11px}.stage-copy h1{font-size:1.75rem}.stage-copy .lede{font-size:.95rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.stage-copy .btn{padding:10px 16px}
+  .stage-copy{top:auto;bottom:176px;width:auto;inset-inline-end:16px;transform:none;gap:11px}.stage-copy h1{font-size:2.5rem}.stage-copy .lede{font-size:.95rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.stage-copy .btn{padding:10px 16px}
   .stage-copy.off,.stage.film .stage-copy{transform:translateY(20px)}
   .clock{bottom:24px;gap:4px 14px;left:60px}.clock time{font-size:1.8rem}.clock .say{grid-column:1/-1;order:3;font-size:.92rem;min-height:3.2em}.clock .rail{order:4}.stage-tools{justify-self:end;grid-column:2/-1}
   .stage::after{display:none}.stage.room .clock{opacity:0;pointer-events:none}
